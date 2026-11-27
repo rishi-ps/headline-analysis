@@ -4,6 +4,8 @@
 
 Built with SQL (DuckDB), Python (NumPy, SciPy, statsmodels) and Claude Haiku 5.5 on Upworthy's public archive of headline tests from 2013–2015 (81 million impressions). Recommendations for product teams are in **[PLAYBOOK.md](PLAYBOOK.md)**.
 
+**[View the dashboard](https://rishi-ps.github.io/dashboards/headline-testing.html)**: an interactive page with a "which headline won?" game built from real tests, a test-size calculator and a headline feature explorer.
+
 ## The short version
 
 Upworthy, a viral news site, A/B tested headlines on almost every story it published. In each test, readers were randomly shown one of several headlines for the same story, and the one with the highest **click-through rate (CTR)**, the share of viewers who clicked, was declared the winner. The full archive of these tests is public.
@@ -122,6 +124,8 @@ analysis/stats.py         power, REML, empirical Bayes estimates, simulation
 analysis/features.py      text-rule features, Claude tag loading, within-test regression
 scripts/tag_headlines.py  Claude headline tagging (structured outputs, resumable)
 run_analysis.py           end-to-end pipeline -> results/
+scripts/build_dashboard.py  results -> dashboard/headline_testing_dashboard.html
+dashboard/                interactive dashboard (template/ holds its HTML, CSS and JavaScript)
 tests/test_stats.py       estimator checks on synthetic data
 results/                  summary.json, summary.md, CSVs, figures/
 PLAYBOOK.md               recommendations for product teams
@@ -135,6 +139,7 @@ Needs Python 3.11+.
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python run_analysis.py          # downloads the data (14 MB) on first run; ~20 s
 .venv/bin/python tests/test_stats.py
+.venv/bin/python scripts/build_dashboard.py   # interactive dashboard
 ```
 
 **Optional: add Claude headline tags** (8,387 unique headlines, 168 requests). Needs an Anthropic API key.

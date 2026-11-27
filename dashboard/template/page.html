@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Headline Audit | Do A/B test winners hold up?</title>
+<meta name="description" content="A re-analysis of 4,873 real headline A/B tests: winning headlines' gains were overstated about 3x, and no test was big enough to be reliable.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121212'/%3E%3Cpath d='M7 18h18' stroke='%23e8321f' stroke-width='3'/%3E%3Cpath d='M7 10h18M7 24h11' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..700&family=Archivo:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f2; --surface: #ffffff; --ink: #121212; --ink-2: #57575c;
+  --hair: #d9d9d2; --hair-strong: #121212; --grid: #e7e7e1; --axis: #9a9a94; --shade: rgba(31,69,209,.06);
+  --accent: #e8321f; --accent-ink: #c8261a; --accent-wash: transparent; --on-accent: #ffffff; --link: #1f45d1;
+  --c1: #1f45d1; --c2: #e8321f; --c3: #121212; --ref: #8d8d88; --muted-mark: #c4c4bd;
+  --marker: #ffe24a; --tip-bg: #121212; --tip-ink: #f6f6f2;
+  --display: "Newsreader", Georgia, serif;
+  --sans: "Archivo", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: var(--display);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e0e0f; --surface: #161618; --ink: #eeeeea; --ink-2: #a2a29d;
+  --hair: #2c2c2f; --hair-strong: #eeeeea; --grid: #232326; --axis: #55555a; --shade: rgba(122,148,255,.1);
+  --accent: #ff5b45; --accent-ink: #ff7a66; --on-accent: #0e0e0f; --link: #8ea4ff;
+  --c1: #7a94ff; --c2: #ff5b45; --c3: #eeeeea; --ref: #7c7c78; --muted-mark: #4a4a4e;
+  --marker: rgba(255, 220, 40, .32); --tip-bg: #eeeeea; --tip-ink: #0e0e0f;
+}
+/*__CSS__*/
+/* ---------- Page identity: an editor's marked-up proof ---------- */
+body { font-family: var(--sans); background: var(--page); }
+.wrap { max-width: 1080px; }
+:focus-visible { border-radius: 0; }
+
+/* Masthead */
+.topbar { background: var(--page); border-bottom: 0; }
+.topbar .wrap { border-bottom: 3px double var(--ink); min-height: 64px; padding: 0; width: calc(100% - 40px); max-width: 1040px; }
+.brand { font-family: var(--display); font-size: 24px; font-weight: 750; letter-spacing: -0.02em; gap: 10px; }
+.brand .dot { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+.btn { border-radius: 0; border-color: var(--ink); background: transparent; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+.btn:hover { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Kickers and headings */
+.kicker { font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; display: flex; gap: 12px; align-items: baseline; }
+.kicker .n { color: var(--accent-ink); font-weight: 600; }
+h1, h2, h3 { font-family: var(--display); font-weight: 650; letter-spacing: -0.015em; }
+
+/* Hero */
+.hero { padding: 48px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.hero h1 { font-size: clamp(38px, 6.4vw, 76px); line-height: 1.02; max-width: 15ch; margin: 0 0 22px; font-weight: 600; }
+.hero h1 s { text-decoration-thickness: .07em; text-decoration-color: var(--ink); color: var(--ink-2); font-weight: 400; }
+.hero h1 .pen { color: var(--accent); font-style: italic; font-weight: 700; white-space: nowrap; }
+.hero .lede { font-size: clamp(17px, 1.7vw, 20px); line-height: 1.5; color: var(--ink); max-width: 58ch; }
+.mark { background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); padding: 0 2px; }
+
+
+/* Plain-English explainer */
+.plain { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: step; border-top: 1px solid var(--ink); }
+.plain li { counter-increment: step; padding: 14px 20px 4px 0; font-size: 16px; line-height: 1.5; }
+.plain li + li { padding-left: 20px; border-left: 1px solid var(--hair); }
+.plain b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+.plain b::before { content: counter(step, decimal-leading-zero) "  "; color: var(--accent-ink); white-space: pre; }
+/* Collapsible technical detail */
+details.tech { margin-top: 18px; border-top: 1px dashed var(--hair-strong); padding-top: 4px; max-width: 80ch; }
+details.tech > summary { cursor: pointer; list-style: none; font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; min-height: 40px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+details.tech > summary::-webkit-details-marker { display: none; }
+details.tech > summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--ink); font-size: 14px; line-height: 1; }
+details.tech[open] > summary::before { content: "−"; }
+details.tech > summary:hover { color: var(--accent-ink); }
+details.tech p { color: var(--ink-2); font-size: 15px; margin: 6px 0 10px; }
+details.tech p b { color: var(--ink); }
+details.tech .aa { border-top: 0; padding-top: 0; margin-top: 8px; }
+details.tech details.tv { border-top: 0; margin-top: 0; padding-top: 0; }
+details.method { max-width: none; border-top: 0; margin-top: 0; }
+details.method > summary { font-family: var(--display); font-size: clamp(24px, 3vw, 32px); text-transform: none; letter-spacing: -0.01em; font-weight: 650; }
+details.method > summary::before { font-family: var(--mono); }
+@media (max-width: 860px) { .plain { grid-template-columns: 1fr 1fr; } .plain li:nth-child(3) { padding-left: 0; border-left: 0; } .plain li:nth-child(n+3) { border-top: 1px solid var(--hair); } }
+@media (max-width: 600px) { .plain { grid-template-columns: 1fr; } .plain li, .plain li + li { padding-left: 0; border-left: 0; } .plain li + li { border-top: 1px solid var(--hair); } }
+
+/* Stat strip */
+.kpis, .calc-out { gap: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); margin-top: 34px; }
+.kpis { grid-template-columns: 1.3fr 1fr 1fr; }
+.kpi { background: transparent; border: 0; border-radius: 0; border-left: 1px solid var(--hair); padding: 18px 20px 18px; }
+.kpis .kpi:first-child, .calc-out .kpi:first-child { border-left: 0; padding-left: 0; }
+.kpi .label { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.kpi .value { font-family: var(--display); font-weight: 600; font-size: 44px; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.kpi .note { font-size: 14px; }
+.kpi.hero-kpi { background: transparent; }
+.kpi.hero-kpi .label { color: var(--ink-2); font-weight: 400; }
+.kpi.hero-kpi .value { color: var(--accent); font-size: clamp(56px, 7vw, 80px); font-style: italic; line-height: .95; }
+
+/* Sections: rules, not boxes */
+main section.card { background: transparent; border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 22px 0 36px; margin: 34px 0 0; }
+.card h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; max-width: 24ch; margin: 0 0 12px; }
+.card .sub { color: var(--ink-2); font-size: 16.5px; max-width: 68ch; }
+.card .sub b { color: var(--ink); font-weight: 600; }
+.takeaway { background: transparent; border-left: 3px solid var(--accent); border-radius: 0; padding: 4px 0 4px 16px; font-size: 16px; max-width: 80ch; }
+.takeaway strong { font-family: var(--display); font-size: 19px; font-weight: 650; background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); }
+
+/* Controls */
+.seg { border-radius: 0; border-color: var(--ink); background: transparent; padding: 0; gap: 0; }
+.seg button { border-radius: 0; font-family: var(--mono); font-size: 13px; font-weight: 500; min-height: 36px; color: var(--ink); border-left: 1px solid var(--ink); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); box-shadow: none; }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--marker); }
+.ctl-label { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+input[type="range"] { accent-color: var(--accent); }
+
+/* Chart text, tooltip, tables */
+.chart text { font-family: var(--mono); font-size: 11.5px; }
+.chart g.row text { font-family: var(--sans); font-size: 13px; }
+.legend { font-family: var(--mono); font-size: 12.5px; }
+.tip { border-radius: 0; font-family: var(--sans); }
+details.tv summary { font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+table.data { font-size: 13.5px; }
+table.data td.num { font-family: var(--mono); font-size: 13px; }
+
+/* Game */
+.game { display: grid; gap: 12px; max-width: 820px; }
+.game-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.game-head .muted { font-size: 13px; }
+.arm {
+  display: block; width: 100%; text-align: left; font: inherit; cursor: pointer; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--ink); border-radius: 0; padding: 16px 18px; position: relative;
+  transition: transform .12s, box-shadow .12s;
+}
+.arm:hover:not([disabled]) { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); }
+.arm[disabled] { cursor: default; }
+.arm .hl { font-family: var(--display); font-size: clamp(19px, 2.1vw, 23px); line-height: 1.25; font-weight: 500; display: block; }
+.arm .res { display: none; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.arm .res strong { font-family: var(--mono); color: var(--ink); }
+.revealed .arm .res { display: block; }
+.arm .meter { height: 6px; background: var(--hair); margin: 8px 0 6px; overflow: hidden; display: block; }
+.arm .meter span { display: block; height: 100%; background: var(--ref); }
+.revealed .arm.win .meter span { background: var(--c1); }
+.revealed .arm.win { border-color: var(--c1); box-shadow: inset 4px 0 0 var(--c1); }
+.revealed .arm:not(.win) .hl { color: var(--ink-2); }
+.arm.picked::after { content: "Your pick"; position: absolute; top: -11px; right: 14px; background: var(--accent); color: var(--on-accent); font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; }
+.arm .badge { display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--c1); padding: 2px 8px; margin-right: 8px; }
+:root[data-theme="dark"] .arm .badge { color: #0e0e0f; }
+.verdict { display: none; }
+.revealed .verdict { display: block; }
+.game-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Power calculator */
+.calc-out { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 0 18px; }
+.calc-out .kpi .value { font-size: 34px; }
+.rate-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; }
+.rate-val { font-family: var(--mono); font-size: 18px; font-weight: 600; min-width: 14ch; }
+.view-note { margin: -4px 0 10px; max-width: 72ch; }
+.aa { margin: 18px 0 0; padding-top: 14px; border-top: 1px dashed var(--hair-strong); font-size: 15px; color: var(--ink-2); max-width: 80ch; }
+.aa strong { font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+
+/* Method */
+.terms { gap: 0; border-top: 1px solid var(--ink); grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.terms li { background: transparent; border-radius: 0; border-bottom: 1px solid var(--hair); padding: 14px 18px 14px 0; font-size: 15px; color: var(--ink-2); }
+.terms b { font-family: var(--mono); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink); margin-bottom: 4px; }
+
+footer { margin-top: 10px; }
+footer .wrap { border-top: 3px double var(--ink); padding: 14px 0 0; width: calc(100% - 40px); max-width: 1040px; }
+@media (max-width: 420px) { .topbar .wrap, footer .wrap { width: calc(100% - 28px); } }
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis .kpi:nth-child(2) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 600px) {
+  .kpis, .calc-out { grid-template-columns: 1fr; }
+  .kpi { border-left: 0; padding-left: 0; border-top: 1px solid var(--hair); }
+  .kpis .kpi:first-child, .calc-out .kpi:first-child { border-top: 0; }
+  .brand { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .arm:hover:not([disabled]) { transform: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="The Headline Audit, back to top"><span class="dot" aria-hidden="true"></span>The Headline Audit</a>
+    <nav aria-label="Page links">
+      <a class="btn" href="https://github.com/rishi-ps/headline-analysis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C6.3 1.8 5.1 2.2 5.1 2.2a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+        Code &amp; method
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" id="top" aria-labelledby="title">
+      <p class="kicker"><span class="n">Correction</span><span>4,873 A/B tests · 81M impressions · 2013–2015</span></p>
+      <h1 id="title">The average winning headline lifted clicks by <s id="h1-measured"></s> <span class="pen" id="h1-real"></span></h1>
+      <ol class="plain" aria-label="The project in plain English">
+        <li><b>What happened</b>The news site Upworthy wrote several headlines for each story, showed each one to different readers, and kept whichever got the most clicks.</li>
+        <li><b>What I checked</b>Using its public records of nearly 5,000 of these tests, I asked: was the "winner" really better, or did it just get lucky?</li>
+        <li><b>What I found</b>Mostly luck. <span class="mark">Winners looked about 3× better than they really were</span>, and no test had enough readers to be sure.</li>
+        <li><b>Why it matters</b>Any team that runs A/B tests should expect smaller gains than the test shows, and check its setup before trusting a "win".</li>
+      </ol>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-game">
+      <p class="kicker"><span class="n">01</span><span>Play</span></p>
+      <h2 id="h-game">Can you guess which headline won?</h2>
+      <p class="sub">Each round is a real test. Pick a headline, then see how often the "winner" was actually the best.</p>
+      <div class="game" id="game" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-curse">
+      <p class="kicker"><span class="n">02</span><span>Luck</span></p>
+      <h2 id="h-curse">Winners looked about 3× better than they were</h2>
+      <p class="sub">When you pick the top result out of several noisy ones, you also pick the luckiest. After removing that luck, winning margins shrink to about a third.</p>
+      <div class="controls" id="curse-controls"></div>
+      <p class="small muted view-note" id="curse-note"></p>
+      <div id="curse-legend"></div>
+      <div id="curse-chart"></div>
+      <p class="takeaway" id="curse-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>This is the <b>winner's curse</b>. The correction is <b>empirical Bayes</b>: each headline's log-odds click rate is shrunk toward its test's baseline, assuming true effects ~ Normal(0, τ²) with τ = 0.174 estimated by REML across all 4,571 tests, and per-headline variance = binomial + platform noise σ² (σ = 0.135). "Chance truly best" is the posterior probability from 4,000 draws per test. The simulation reruns the whole pipeline on synthetic tests with Upworthy's sizes and noise.</p>
+        <div id="curse-table"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-power">
+      <p class="kicker"><span class="n">03</span><span>Test size</span></p>
+      <h2 id="h-power">The tests were too small, and bigger ones wouldn't have helped much</h2>
+      <p class="sub">Drag the slider to see how likely a test is to spot a real difference. The usual bar is 80%. Upworthy's site added its own randomness, which more readers can't average away.</p>
+      <div class="controls" id="power-controls"></div>
+      <div class="rate-row">
+        <label class="ctl-label" for="imps">Readers per headline</label>
+        <input type="range" id="imps" min="0" max="1000" step="1">
+        <output class="rate-val" id="imps-val" for="imps"></output>
+      </div>
+      <div class="calc-out" id="power-out"></div>
+      <div id="power-legend"></div>
+      <div class="chart" id="power-chart"></div>
+      <p class="takeaway" id="power-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p><b>Power</b> for a two-sided z-test (α = 0.05) on the log-odds gap between two headlines, with per-arm variance 1/(n·p·(1−p)) + σ², at the overall CTR p = 1.52%. The "typical gap" is the median absolute difference between two true effects, 0.6745·√2·τ.</p>
+        <p class="aa" id="aa-line"></p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-feat">
+      <p class="kicker"><span class="n">04</span><span>What works</span></p>
+      <h2 id="h-feat">Personal stories helped. Question marks hurt.</h2>
+      <p class="sub">How much each headline style changed clicks, compared with other headlines for the same story. Hover a row to see a real example.</p>
+      <div class="controls" id="feat-controls"></div>
+      <div id="feat-legend"></div>
+      <div class="chart" id="feat-chart"></div>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>1,865 tests where only the headline changed. All 20 features are fitted jointly: weighted regression on log-odds CTR with test fixed effects and test-clustered standard errors; bars are 95% confidence intervals. Significance uses Benjamini–Hochberg adjusted p &lt; 0.05. Simple features use text rules; judgment calls were tagged by an LLM with structured outputs for all 8,387 headlines.</p>
+        <div id="feat-table"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-method">
+      <p class="kicker"><span class="n">05</span><span>Method</span></p>
+      <details class="tech method"><summary>How it was measured</summary>
+      <ul class="terms">
+        <li><b>Data</b>4,873 tests, 22,666 headline versions, 81,024,151 impressions (Jan 2013 – Apr 2015), Upworthy Research Archive. Mean CTR 1.52%.</li>
+        <li><b>Cleaning</b>DuckDB SQL classifies tests by what changed; 302 tests with identical versions are held out as A/A tests.</li>
+        <li><b>Platform noise</b>REML on the A/A tests: σ = 0.135 (log-odds), added to every headline's variance.</li>
+        <li><b>Correction</b>True effects ~ Normal around each test's baseline, spread τ = 0.174 by REML; exact posterior per headline.</li>
+        <li><b>Validation</b>Full pipeline rerun on simulated tests with Upworthy's sizes and noise, where the truth is known.</li>
+        <li><b>Limits</b>One publisher, 2013–2015. Feature effects are within-test associations, not randomized per feature.</li>
+      </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Analysis and dashboard by <a href="https://rishi-ps.github.io" target="_blank" rel="noopener">Rishi Sivakumar</a>. SQL (DuckDB), Python (NumPy, SciPy, statsmodels), hand-built SVG charts. Code on <a href="https://github.com/rishi-ps/headline-analysis" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Data: Matias, J. N., Munger, K., Le Quere, M. A., &amp; Ebersole, C. (2021). The Upworthy Research Archive. <i>Scientific Data</i>, 8, 195. Independent analysis, not affiliated with Upworthy.</p>
+  </div>
+</footer>
+<script>
+/*__KIT__*/
+/*__DATA__*/
+/*__PAGE__*/
+</script>
+</body>
+</html>
